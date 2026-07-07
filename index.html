@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termómetro de Mentoreo — Talento en Acción</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface2: #f0efec;
+  --border: #e2e0da;
+  --text: #17161a;
+  --text-muted: #767389;
+
+  --ink: #17161a;
+  --ink2: #2a2830;
+
+  --purple: #7a12b8;
+  --purple-light: #f5eafc;
+  --coral: #c7314b;
+  --coral-light: #fbeaed;
+  --orange: #c26a00;
+  --orange-light: #fdf1e0;
+  --teal: #1f9c74;
+  --teal-light: #e6f5ef;
+  --blue: #3b4bb8;
+  --blue-light: #eaedfb;
+  --gold: #a5790a;
+  --gold-light: #faf1de;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+h1, h2, h3, .display { font-family: 'Space Grotesk', sans-serif; }
+
+/* HEADER */
+.header {
+  background: var(--ink);
+  color: white;
+  padding: 30px 44px 26px;
+  border-bottom: 4px solid var(--gold);
+}
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.header-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 8px;
+}
+.header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  max-width: 620px;
+}
+.header-sub { opacity: 0.68; font-size: 13.5px; font-weight: 400; max-width: 540px; }
+.header-stats { display: flex; gap: 30px; }
+.header-stat { text-align: right; }
+.header-stat .big-n { font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 700; line-height: 1; }
+.header-stat .big-n-label { font-size: 10px; opacity: 0.6; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+/* NAV TABS */
+.nav-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 44px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+}
+.tab-btn {
+  padding: 15px 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--ink); border-bottom-color: var(--gold); font-weight: 600; }
+
+/* MAIN */
+.main { padding: 34px 44px 60px; max-width: 1320px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadein .2s ease; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.section-title { font-size: 1.35rem; font-weight: 600; margin-bottom: 4px; }
+.section-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
+
+/* SUMMARY CARDS */
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.sc-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .4px; }
+.sc-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.9rem; font-weight: 700; color: var(--ink); }
+.sc-detail { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+
+/* ALERTS */
+.alert { display: flex; gap: 12px; padding: 13px 18px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; align-items: flex-start; }
+.alert-info { background: var(--blue-light); color: #262e78; }
+.alert-warning { background: var(--gold-light); color: #6b4d05; }
+.alert-icon { font-size: 14px; margin-top: 1px; }
+
+/* DIST BLOCKS */
+.dist-block { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; }
+.dist-block h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.dim-desc { color: var(--text-muted); font-size: 12px; font-style: italic; margin-bottom: 16px; }
+
+.stack-row { margin-bottom: 4px; }
+.stack-row-label { font-size: 12.5px; font-weight: 500; margin-bottom: 5px; }
+.stack-bar { display: flex; width: 100%; height: 30px; border-radius: 7px; overflow: hidden; background: var(--surface2); }
+.stack-seg { display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.s5 { background: var(--gold); }
+.s4 { background: #d1ab55; }
+.s3 { background: #9c98ab; }
+.s2 { background: #b98a72; }
+.s1 { background: var(--coral); }
+
+.pct-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 12.5px; }
+.pct-label { width: 96px; color: var(--text-muted); }
+.pct-bar-outer { flex: 1; height: 7px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.pct-bar-inner { height: 100%; border-radius: 6px; }
+.pct-val { width: 48px; text-align: right; font-weight: 600; }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* TABLES */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.heatmap-table th, .comp-table th, .trend-table th {
+  text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: .3px; color: var(--text-muted); border-bottom: 2px solid var(--border);
+}
+.heatmap-table td, .comp-table td, .trend-table td { padding: 12px; border-bottom: 1px solid var(--border); text-align: center; }
+.heatmap-table td.row-label, .comp-table td:first-child, .trend-table td.row-label { text-align: left; font-weight: 500; }
+.hm-name { display: flex; align-items: center; gap: 8px; }
+.sample-badge { font-size: 9px; background: var(--gold-light); color: #6b4d05; padding: 2px 7px; border-radius: 20px; font-weight: 600; margin-left: 6px; }
+.score-pill { padding: 4px 11px; border-radius: 20px; font-weight: 700; font-size: 12px; background: var(--surface2); color: var(--ink); border: 1px solid var(--border); }
+.delta-badge { font-weight: 600; color: var(--ink); }
+.delta-flat { color: var(--text-muted); font-weight: 600; }
+
+/* COHORT SELECTOR */
+.cohort-selector { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+.cohort-btn {
+  padding: 9px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface);
+  cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted);
+  transition: all .15s;
+}
+.cohort-btn:hover { border-color: var(--ink); color: var(--ink); }
+.cohort-btn.active { background: var(--ink); border-color: var(--ink); color: white; }
+
+/* MENTOR SELECTOR */
+.mentor-selector { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+.mentor-btn {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--surface); cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; color: var(--text); transition: all .15s;
+}
+.mentor-btn:hover { border-color: var(--ink); }
+.mentor-btn.active { border-color: currentColor; background: var(--surface2); }
+.mn { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.mentor-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 26px; margin-bottom: 18px; }
+.mentor-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
+.mentor-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; }
+.mentor-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 4px; }
+.mentor-score-badge { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; padding: 10px 20px; border-radius: 12px; text-align: center; }
+.badge-label { display: block; font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; opacity: .75; margin-top: 2px; }
+
+.radar-wrap { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; }
+.radar-dims { flex: 1; min-width: 260px; }
+.radar-dim-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.radar-dim-label { width: 150px; font-size: 12.5px; color: var(--text-muted); }
+.radar-dim-bar-wrap { flex: 1; height: 7px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.radar-dim-bar { height: 100%; border-radius: 6px; }
+.radar-dim-val { width: 36px; text-align: right; font-weight: 700; font-size: 13px; }
+
+.dim-block { margin-bottom: 14px; }
+.dim-block-title { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
+
+/* COMMENTS */
+.comments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 900px) { .comments-grid { grid-template-columns: 1fr; } }
+.comment-card { background: var(--surface2); border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); }
+.comment-text { font-size: 13px; margin-bottom: 10px; }
+.comment-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.comment-tag { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.tag-positivo { background: var(--teal-light); color: #12684d; }
+.tag-mejora { background: var(--gold-light); color: #6b4d05; }
+.tag-neutral { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+.comment-cohort-tag { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+.comment-mentor-name { font-size: 11.5px; font-weight: 600; }
+
+.show-more-btn {
+  margin-top: 14px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--surface); cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12.5px;
+  font-weight: 500; color: var(--text-muted);
+}
+.show-more-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+.filters-row { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filters-row select, .filters-row input {
+  padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px;
+  font-family: 'Inter', sans-serif; font-size: 13px; background: var(--surface); cursor: pointer;
+}
+.filters-row input { cursor: text; min-width: 220px; }
+.filter-label { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+
+footer.brand-footer { text-align: center; padding: 28px 20px 40px; color: var(--text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-eyebrow">Talento en Acción · Comunidad al Empleo</div>
+      <h1>Termómetro de mentoreo</h1>
+    </div>
+    <div class="header-stats">
+      <div class="header-stat">
+        <div class="big-n">174</div>
+        <div class="big-n-label">Respuestas totales</div>
+      </div>
+      <div class="header-stat">
+        <div class="big-n">2</div>
+        <div class="big-n-label">Cohortes activas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <button class="tab-btn active" data-tab="general" onclick="switchTab('general')">Resumen general</button>
+  <button class="tab-btn" data-tab="cohorte" onclick="switchTab('cohorte')">Por cohorte</button>
+  <button class="tab-btn" data-tab="comparativo" onclick="switchTab('comparativo')">Comparativo entre cohortes</button>
+  <button class="tab-btn" data-tab="comentarios" onclick="switchTab('comentarios')">Comentarios</button>
+</div>
+
+<div class="main">
+
+  <!-- ===================== PANEL: GENERAL ===================== -->
+  <div class="panel active" id="panel-general">
+    <div class="section-title">Resumen general del programa</div>
+    <div class="section-sub" id="general-sub"></div>
+
+    <div class="summary-grid" id="general-summary"></div>
+    <div class="alert alert-info" id="general-alert"></div>
+
+    <div class="dist-block">
+      <h3>Puntaje promedio por dimensión — acumulado</h3>
+      <div class="dim-desc">Escala 1–5. Promedio ponderado de todas las respuestas recibidas, todas las cohortes.</div>
+      <div id="general-dims"></div>
+    </div>
+
+    <div class="dist-block">
+      <h3>Aporte de cada cohorte al total</h3>
+      <div class="dim-desc">Cantidad de respuestas por cohorte sobre el total acumulado.</div>
+      <div id="general-cohort-bars"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL: POR COHORTE ===================== -->
+  <div class="panel" id="panel-cohorte">
+    <div class="section-title">Detalle por cohorte</div>
+    <div class="section-sub">Seleccioná una cohorte para ver su desglose completo por mentor/a.</div>
+
+    <div class="cohort-selector" id="cohort-selector"></div>
+    <div id="cohort-detail"></div>
+  </div>
+
+  <!-- ===================== PANEL: COMPARATIVO ===================== -->
+  <div class="panel" id="panel-comparativo">
+    <div class="section-title">Comparativo entre cohortes</div>
+    <div class="section-sub">Evolución del promedio de cada mentor/a y de cada dimensión, cohorte a cohorte.</div>
+
+    <div class="alert alert-info" id="comparativo-alert"></div>
+
+    <div class="dist-block">
+      <h3>Evolución del promedio general por mentor/a</h3>
+      <div class="dim-desc">Diferencia entre la cohorte más reciente y la anterior, para mentores presentes en ambas.</div>
+      <table class="trend-table">
+        <thead><tr><th class="row-label">Mentor/a</th><th id="trend-head-1"></th><th id="trend-head-2"></th><th>Variación</th></tr></thead>
+        <tbody id="trend-body"></tbody>
+      </table>
+    </div>
+
+    <div class="dist-block">
+      <h3>Promedio por dimensión — todas las cohortes</h3>
+      <div class="dim-desc">Compara el nivel de acuerdo promedio (escala 1–5) en cada dimensión, cohorte a cohorte.</div>
+      <table class="trend-table">
+        <thead><tr id="dim-trend-head"></tr></thead>
+        <tbody id="dim-trend-body"></tbody>
+      </table>
+    </div>
+
+    <div class="dist-block">
+      <h3>Tamaño de muestra por cohorte y mentor/a</h3>
+      <div class="dim-desc">Sirve para calibrar cuánto peso dar a cada variación observada.</div>
+      <table class="trend-table">
+        <thead><tr id="n-trend-head"></tr></thead>
+        <tbody id="n-trend-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL: COMENTARIOS ===================== -->
+  <div class="panel" id="panel-comentarios">
+    <div class="section-title">Comentarios cualitativos</div>
+    <div class="section-sub" id="comentarios-sub"></div>
+    <div class="alert alert-warning" id="comentarios-alert"></div>
+
+    <div class="filters-row">
+      <span class="filter-label">Filtrar por:</span>
+      <select id="filter-cohort" onchange="renderComments()"><option value="todos">Todas las cohortes</option></select>
+      <select id="filter-mentor" onchange="renderComments()"><option value="todos">Todos los mentores</option></select>
+      <select id="filter-tone" onchange="renderComments()">
+        <option value="todos">Todos los tonos</option>
+        <option value="positivo">Positivo</option>
+        <option value="mejora">Sugerencia de mejora</option>
+        <option value="neutral">Neutral</option>
+      </select>
+      <input type="text" id="filter-search" placeholder="Buscar palabra clave…" oninput="renderComments()">
+    </div>
+
+    <div class="comments-grid" id="comments-container"></div>
+  </div>
+
+</div><!-- end main -->
+
+<footer class="brand-footer">Comunidad al Empleo · Talento en Acción · Termómetro de mentoreo — instrumento vivo, actualizado con cada cohorte</footer>
+
+<script>
+const COHORTS = [{"id": 1, "label": "Cohorte 01", "period": "Encuesta de mitad de término", "n": 99, "mentors": [{"name": "Camila Barrera", "n": 25, "p1": {"1": 0, "2": 0, "3": 0, "4": 13, "5": 12}, "p2": {"1": 0, "2": 0, "3": 0, "4": 10, "5": 15}, "p3": {"1": 0, "2": 0, "3": 2, "4": 10, "5": 13}, "p4": {"1": 0, "2": 1, "3": 2, "4": 13, "5": 9}, "avg": {"p1": 4.48, "p2": 4.6, "p3": 4.44, "p4": 4.2}}, {"name": "Eduardo Patiño", "n": 21, "p1": {"1": 0, "2": 0, "3": 0, "4": 5, "5": 12}, "p2": {"1": 0, "2": 0, "3": 1, "4": 5, "5": 15}, "p3": {"1": 0, "2": 0, "3": 0, "4": 3, "5": 18}, "p4": {"1": 0, "2": 0, "3": 0, "4": 7, "5": 14}, "avg": {"p1": 3.81, "p2": 4.67, "p3": 4.86, "p4": 4.67}}, {"name": "Mariana Bogado", "n": 19, "p1": {"1": 0, "2": 0, "3": 1, "4": 2, "5": 15}, "p2": {"1": 0, "2": 0, "3": 0, "4": 2, "5": 17}, "p3": {"1": 0, "2": 0, "3": 0, "4": 6, "5": 13}, "p4": {"1": 0, "2": 3, "3": 1, "4": 7, "5": 8}, "avg": {"p1": 4.53, "p2": 4.89, "p3": 4.68, "p4": 4.05}}, {"name": "Romina Burstein", "n": 22, "p1": {"1": 0, "2": 0, "3": 0, "4": 3, "5": 19}, "p2": {"1": 0, "2": 0, "3": 0, "4": 4, "5": 18}, "p3": {"1": 0, "2": 0, "3": 0, "4": 6, "5": 16}, "p4": {"1": 0, "2": 0, "3": 0, "4": 10, "5": 12}, "avg": {"p1": 4.86, "p2": 4.82, "p3": 4.73, "p4": 4.55}}, {"name": "Solange Rodríguez", "n": 9, "p1": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 7}, "p2": {"1": 1, "2": 0, "3": 0, "4": 1, "5": 7}, "p3": {"1": 0, "2": 0, "3": 1, "4": 5, "5": 3}, "p4": {"1": 0, "2": 0, "3": 1, "4": 2, "5": 6}, "smallSample": true, "avg": {"p1": 4.33, "p2": 4.44, "p3": 4.22, "p4": 4.56}}, {"name": "Sin asignar", "n": 3, "p1": {"1": 0, "2": 0, "3": 0, "4": 2, "5": 1}, "p2": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 2}, "p3": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 2}, "p4": {"1": 0, "2": 0, "3": 0, "4": 3, "5": 0}, "smallSample": true, "avg": {"p1": 4.33, "p2": 4.67, "p3": 4.67, "p4": 4.0}}], "comments": [{"mentor": "Romina Burstein", "text": "Excelente mentora.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Ha sido muy buena la capacitación, saludos Nina", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Quiero comenzar aplaudiendo la iniciativa y la dedicación en tiempo y esfuerzo para el acompañamiento... Sin embargo, considero que habría que segmentar aún más al público-objetivo y separar los que ya tenemos emprendimientos en desarrollo o andando con los que por primera vez se inician en estas lides. Esto es vital para no repetir o aclarar conceptos que ya quizás se tienen fijados y entendidos. Otra cosa es que también los tiempos para el que emprende son acelerados, y el acompañamiento, tanto grupal como individual, debería ser al menos un par de semanas más, debido a las múltiples tareas en que se divide un emprendimiento en solitario por ejemplo, y sería bueno, ahora que lo pienso, segmentar a quienes están emprendiendo en solitario y a quienes lo están haciendo en conjunto con otras personas. ¡Saludos!", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Marian fue muy clara en la sesión y me acompañó a ponerme metas reales", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Creo que sería más productivo si hubiera más reuniones grupales e individuales (que el curso dure más)", "tone": "neutral"}, {"mentor": "Camila Barrera", "text": "Sigo sin poder presentarme en el aula virtual: hice varios comentarios a mis compañeros y parece que llegué a un tope que no había sido especificado, lo cual me da mucha pena. Deberían solucionarlo y evitarlo para próximos talleres. Gracias.", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Destaco la profunda empatía apertura total de mi mentora Mariana Bogado. Manteniendo el sustento de valores mediante el cual desarrollo mi proyecto de vida que sostengo y generandoo comodidad y confianza para avanzar el los diferentes objetivos.  Otro factor trascendente que observo, es la posibilidad de un aprendizaje mutuo, entre mentora,  encuentros individuales y grupales. Mi experiencia hasta el momento es de alta motivación para gestionar los desafíos que representa este proceso dentro de la agenda que debo organizar/ejecutar, para dar cumplimiento a todos mis compromisos. Agradecimientos a cada una/o de ustedes.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Estoy conforme con las herramientas que nos brindan, las llevo a la práctica, en ocasiones tardo un poco en resolverlo, vuelvo a repasar lo aprendido en el encuentro y lo entendiendo mucho mejor.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "¡Hola! La mentoría me parece muy ad hoc a la situación actual en la que me encuentro. Ha sido un espacio seguro y grato. Siento que uno puede sentirse escuchado y apoyado. Realmente no podría aportar nada, más que felicitarles por el buen trabajo que están realizando.", "tone": "neutral"}, {"mentor": "Solange Rodríguez", "text": "la verdad que sorprendido con solage es una genia", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Buenos días. El espacio que ofrecen me parece sumamente útil, en mi caso particular, me encuentro en una etapa profesional donde quiero dar cierto viraje en relacion a los servicios que ofrezcom, buscando potenciales nuevos clientes, que me permitan dar un salto desde lo economico, en virtud de ello es que estoy realizando 3 formaciones de manera concomitante, y por ahí me está resultando un poco complejo armonizar calendarios y horarios, pero con la fuerte convicción de que son herramientas muy necesarias en un contexto super volatil en relación al avance de la tecnología y la adopcion de herramienta de IA. Mi enfoque esta dirigido hacia la ciencia de datos, por ello es que estoy realizando una licenciatura en una universidad nacional, otra formacion dentro del programa \"Córdoba crea futuro\" del gobierno de la provincia de Córdoba y éste mentoreo, todos contenidos y formaciones muy entrelazados entre sí y que se complementan con mi formación de grado ya obtenida. Desde mi humilde lugar, estoy muy agradecido por estos espacios que son de mucha ayuda y constituyen un soporte fundamental para quienes continuamos creyendo que la formación de una persona nunca se detiene. Gracias nuevamente", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Hola hasta ahora todo bien, lo que me está costando un poco es el poco tiempo de trabajar con la IA en clases y no estoy tan rápido en éso me está costando, sin embargo estoy tratando de ponerme al día con éste tema así puedo hacer lo mejor.", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Solamente he tenido dificultades con los horarios pero entiendo que no se pueden adecuar a todas la personas. Muchas gracias!!!", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Lamentablemente, me accidenté ni bien empezó el mentoreo, de modo que me cuesta estar al día con la mayoría de las tareas. El 1a1 con Mariana me sirvió para aclarar dudas de foco. Todavía me cuesta ponerme al día con las actividades, mil disculpas. Gracias", "tone": "mejora"}, {"mentor": "Romina Burstein", "text": "Me gustaria que las sesiones grupales sean un poco mas extensas", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "En mi caso particular, voy desentrañando o dicho de otra manera, voy descubriendo que necesito hacer. Al principio iba hacia una sola dirección, ahora puedo dislumbrar otras, que son alcanzables. Y una vez más, muchas gracias por el acompañamiento.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "En mi caso particular, voy desentrañando o dicho de otra manera, voy descubriendo que necesito hacer. Al principio iba hacia una sola dirección, ahora puedo dislumbrar otras, que son alcanzables. Y una vez más, muchas gracias por el acompañamiento.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Realmente, estoy muy agradecida por haberme otorgado este lugar para hacer esta capacitación que me permitió ver por qué mi canal de YouTube no estaba funcionando como esperaba.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Me parece un buen programa y se agradece participar. Del mismo modo que el de emprendirismo. Respecto al programa me gustaría avanzar mas para tener una opinión mas acorde.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Es una hermosa experiencia, ayuda mucha a dar claridad en el proceso de emprender. La mentora Mariana Bogado una genia, muy bueno su acompañamiento. La información que envían por página o mail, por momentos me resulta difícil de visualizar, por ejemplo cuando quiero volver a encontrar un cuadro para completar o quiero leer algo nuevamente, me es dificultoso volver a encontrarlo. Muy agradecida...", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Simplemente gracias, por esta posibilidad. Todo funciona de maravilla y el curso de gran ayuda y excelencia.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Mi experiencia dentro del programa está siendo muy positiva y enriquecedora. Desde mi perfil en Recursos Humanos, valoro especialmente el acompañamiento del mentor", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "El encuentro personal fue todo para quitarme la venda de los ojos, Romina trajo mucha claridad en la ruta de encontrar mi primer trabajo en el área it y los puntos donde debo trabajar más.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "A modo de comentario, la semana pasada envié mí postulación y me siento más segura de lo que estoy buscando (hacía donde busco orientar mí perfil).", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "En el  primer encuentro con mi mentora quedó cubierta mi expectativa, el desafío lo pude cumplir y descubrí fortalezas y debilidades en las cuales debo trabajar y mejorar, con la finalidad de llegar a mi objetivo que es el trabajo remoto. Espero el segundo encuentro con muchas preguntas para mi mentora. Estoy conforme con el curso es muy interesante y quisiera seguir capacitandome. Muchas gracias por el esfuerzo de todos los que hacen posible estas capacitaciones.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Excelente propuesta de Eidos y llevada a cabo por una profesional impecable, súper preparada y muy empática! Gracias", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Les agradezco la posibilidad, siempre suma", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Sería interesante tener más tiempo para armar pequeños grupos de trabajo en intercambiar", "tone": "mejora"}, {"mentor": "Eduardo Patiño", "text": "Tal vez no este siguiendo el ritmo del tiempo debido a una serie de desgracias que he sufrido, pero mis respuestas estan de acuerdo a lo que he visto.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Ha sido muy positivo el apoyo, pero siento que entre un encuentro y otro hay mucho tiempo, entiendo que cada caso y camino es diferente. En mi caso, me encantaria poder participar en encuentros más seguido para ir implementando lo aprendido de manera consistente. Valoraría mucho que las mentorías 1:1 tuvieran un poco más de duración, hay varios temas que pueden quedarse en el aire.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Gracias por ser posibildiad, me parece genial la experiencia y me ha servido mucho. Me gustaria que los encuentros sean mas  y que el material se pueda bajar mas facil o tenerlo todo junto....de todas forma , estoy muy contento con todo!!!! Gracias.", "tone": "mejora"}, {"mentor": "Solange Rodríguez", "text": "Los contenidos no se adaptan a mi emprendimiento particular no por defectos del mentereo, sino por la complejidad y caracteristicas particulares de mi empresa", "tone": "mejora"}, {"mentor": "Camila Barrera", "text": "No", "tone": "neutral"}, {"mentor": "Camila Barrera", "text": "No", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Totalmente agradecida, el profe es muy generoso con sus conocimientos y experiencia!", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Sugiero que los encuentros grupales queden grabados para revisarlos ante cualquer duda y afianzarlo con el material adjunto de cada modulo. Asimismo, deberian de incrementar una mayor cantidad de casos ejemplos de toda la informacion que debemos plasmar en el Tablero de Emprendimiento.", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Comentario", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "Comentario", "tone": "neutral"}, {"mentor": "Solange Rodríguez", "text": "No, estoy satisfecho.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Hasta ahora el programa está siendo una experiencia muy enriquecedora para mí. Me parece algo muy positivo que tengamos un espacio para compartir con otras personas, a las que me gusta escuchar y aprender de ellas, y que también tengamos un espacio de mentoreo individual que nos permite enfocarnos plenamente en nuestro perfil y en otras aristas más personales. Quiero destacar la calidez de mi mentora y su capacidad de influir positivamente en mi forma de pensar, hasta ahora al terminar cada encuentro me voy sintiéndome con más confianza de la que tenía cuando llegué y creo que eso es clave para poder seguir trabajando y creer que puedo cumplir los objetivos que tengo en mente.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Estoy muy satisfecha con todo hasta ahora. Mariana me ofrece su mirada y consejos en los que me enfoco para que mi proyecto vea la luz cuanto antes. Gracias", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Muy conforme con la cursada.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Excelente Camila mi mentora", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Siento que hace muy poco tiempo para sacar conclusiones, pero diría que es muy cómodo el espacio y los organizadores son amables y pacientes. Tal vez podríamos hacer grupos de trabajo y elaborar algo como equipos, digo para hacer networking y aprender a trabajar en equipos. No sé disculpen mi atrevimiento. Ja ja", "tone": "mejora"}, {"mentor": "Eduardo Patiño", "text": "Está experiencia me ha servido mucho para mejorar bastante mí página de LinkedIn, me enteré de muchas herramientas que no conocía para darle a conocer mejor , con los tips sobre el cv igual de bien, excelente", "tone": "mejora"}, {"mentor": "Camila Barrera", "text": "Preferiría un poco menos de necesidad de estadarización. Este momento del curso me encuentra un poco desmotivada.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Es excelente el mentoreo, tanto por la confianza que infunde como por la claridad del contenido", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Se podria profundizar si las herramientas que se enseñan son compatibles con otros software de seleccion de cv y tamnien acceder a cv modelos que colabora en orientar el propio", "tone": "neutral"}, {"mentor": "Romina Burstein", "text": "Es una linda experiencia, cada tema es dedicado a lo que necesito, para aclarar mis ideas tal como Romina es un gran apoyo para mí, porque ve cosas que tal vez yo no las tenía en cuenta ahora el primer encuentro me ayudó mucho.Muchas gracias 🫂 por su tiempo y dedicación", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Destacar la experiencia de abrir la mente a desafíos tecnológicos y enfrentar a nuestras vivencias. La participación activa y el intercambio de ideas.", "tone": "neutral"}, {"mentor": "Romina Burstein", "text": "Estoy muy entusiasmada con el procceso, me parece genial tener encuentros grupales e individuales. Super! Muchas gracias!", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "La propuesta es muy buena, pero me parece que resulta breve y tal vez más tiempo en grupos por problemática podría ser una manera de enriquecernos y poder avanzar", "tone": "mejora"}, {"mentor": "Romina Burstein", "text": "Estoy muy contenta con el mentoreo recibido de parte de Romi, en poco tiempo me ha hecho avanzar un monton. El tablero resulto ser una herramienta de gran utillidad. Y magicemente luego de hacer las revisiones y cambios correspondientes ya llego la primera entrevista. Gracias a todos.", "tone": "mejora"}, {"mentor": "Solange Rodríguez", "text": "La experiencia ha sido realmente muy positiva y me ha sorprendido la alta calidad del programa. He aprendido cosas nuevas y reforzado algunas otras que aunque ya había visto pero que no sabía cómo abordarlas.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "La energía que pone Romina es algo muy destacable.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Las sugerencias del mentor son de gran ayuda para optimizar CV y perfil de LinkedIn", "tone": "mejora"}, {"mentor": "Camila Barrera", "text": "Destaco como muy positivo de mi mentora la claridad y practicidad al explicar como seguir con un proyecto.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Coincido que como proceso de adquisicion de nuevas herramientas lleva tiempo y esfuerzo.Agradecida por la oportunidad. Alejandra Gientikis", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Los materiales y ejercicios propuestos me ayudan a ordenar mis ideas y bosquejarlas, consolidando lo trabajando en los encuentros grupales. El encuentro 1 a 1 con la mentora, es super valioso porque puedo tener un feedback sobre lo que elaboré y enriquecerme con la devolución y visión de la mentora para seguir avanzando. Disfruto de esta experiencia, con todo lo que propone, gracias por la posibilidad de participar.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Me resultan excelentes los trabajos y contenidos propuestos y cómo está organizado.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Creo que el grupo debería ser mas pequeño. de tal manera que pueda existir mas participación. Y de ser posible el espacio para mentoreo individual, con un poco mas de duración.", "tone": "mejora"}, {"mentor": "Solange Rodríguez", "text": "Los emprendedores de productos y los de servicios forman dos grupos claramente diferenciados por la naturaleza de lo que ofrecen.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Consciente que los espacios de en las dinamicas grupales e individuales debemos sacar el mayor provecho del tiempo, considero que deberian tener mayor duración, para que las explicaciones sean mas pausadas.", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Solo sugeriría  encuentros grupales mas seguidos", "tone": "mejora"}, {"mentor": "Camila Barrera", "text": "Excelente labor pedagógica y los trabajos grupales son muy enriquecedores.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Creo que el contenido es valiosísimo. Lo que me pasa a mí puntualmente es que siento que con las actividades cotidianas de la vida en general, a veces me pasa que llego muy a los apurones. Y como quiero aprovecharlo bien, y sacar la mayor cantidad de conocimientos, siento que el.proceso se vuelve muy acelerado. Está bueno por un lado porque no permite estancarse, pero igual lo siento más rápido de lo que puedo procesar algunas cosas y conocimientos. Y algo que me hubiera gustado es hablar de otros proyectos posibles que surgieron con chat gpt, pero como sé que hay un tiempo límite, sólo hablé del primero y con ese nos quedamos. Entiendo que es acelerado, y que quizás no se puede extender más de lo que ya se hace. Pero de 20 posibilidades que le pedimos a la IA, nos dicen que nos quedemos con 5, y sólo se habla de 1 solo", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "La verdad, una experiencia muy enriquecedora, me gusta mucho el curso. Me ayuda, un montón, a incubar mi emprendimiento con herramientas muy valiosas, y sobretodo que nos da otra mirada en la forma de encarar un proyecto.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "El apoyo adicional que necesito por mi hipoacusia, lo gestiono yo mismo, subtitulando.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "El taller me ha puesto en un mindset nuevo, estoy absolutamente focalizada en la reestructuración de mi perfil laboral avanzando con mucha calidad, compromiso y profundidad en lo que estoy haciendo.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Una excelente experiencia sobre todo para los que estamos tratando de insertarnos nuevamente a ámbito laboral. Información muy valiosa! Y excelente mentor!", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "A sido una experiencia muy gratificante, por la apertura y la interacción, conexión con todos los participantes, adicional a la guía y actividade comunicacional de nuestro mentor Eduardo, que ha permitido tener una visión más clara hacia donde encaminar nuestra búsqueda alineadas a nuestros objetivos.", "tone": "neutral"}, {"mentor": "Camila Barrera", "text": "Estoy muy motivada con la mentoria", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Mi experiencia tanto con el programa como con mi mentora y mis compañeros de grupo es satisfactoria hasta el momento. La información compartida durante los encuentros grupales es valiosa, y el encuentro individual fue productivo y ameno.", "tone": "positivo"}, {"mentor": "Sin asignar", "text": "Desde mi percepción es un espacio para sacarle el jugo, tiene muchas herramientas.", "tone": "neutral"}, {"mentor": "Romina Burstein", "text": "La propuesta es excelente. El mentoreo supera ampliamente mis expectativas. Excelente el manejo del tiempo (eficiente) y del grupo de Romina para que todos logremos los objetivos. También el mentoreo individual. Altamente recomendable para quienes tienen inconvenientes para insertarse en el mundo laboral o necesitan alguna ayuda. Gracias!!", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "La alegría es libertad de movimiento sin interrupción. Es libertad de expresión sin juicio. Es libertad de ser sin miedo o culpabilidad. La alegría es saber que creas la vida a tu manera. Es el sublime movimiento del Yo permitido. Es sublime, porque cuando estás en un estado de gozo, estás en el flujo de lo que Dios es. Y en ese flujo, no hay lugar para los celos, la furia, la amargura o la guerra. Es difícil odiar o asediar a otra persona, es difícil dañar a alguien cuando estás en un estado de gozo. Cuando estás feliz y lleno de gozo, amas al Dios que ves en todas las cosas, personas, circunstancias. Adapatación del libro Blanco de Ramtha", "tone": "positivo"}, {"mentor": "Solange Rodríguez", "text": "Gracias por su trabajo", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Excelente programa la verdad me hacía falta y cumple con su propósito.", "tone": "mejora"}, {"mentor": "Eduardo Patiño", "text": "Este espacio es sumamente útil para personas, q como yo, deben reinventarse y aggiornarse para seguir el camino laboral de manera óptima.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Mi experiencia ha sido muy positiva. Como sugerencia, sería ideal incorporar entrevistas grupales con empresas, para facilitar un acercamiento más directo a oportunidades laborales", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "dfsdfsdf", "tone": "neutral"}, {"mentor": "Solange Rodríguez", "text": "rrr", "tone": "neutral"}]}, {"id": 2, "label": "Cohorte 02", "period": "Encuesta de mitad de término", "n": 75, "mentors": [{"name": "Camila Barrera", "n": 11, "p1": {"1": 0, "2": 0, "3": 0, "4": 3, "5": 8}, "p2": {"1": 0, "2": 0, "3": 0, "4": 2, "5": 9}, "p3": {"1": 0, "2": 0, "3": 1, "4": 3, "5": 7}, "p4": {"1": 0, "2": 1, "3": 1, "4": 2, "5": 7}, "smallSample": true, "avg": {"p1": 4.73, "p2": 4.82, "p3": 4.55, "p4": 4.36}}, {"name": "Eduardo Patiño", "n": 13, "p1": {"1": 0, "2": 0, "3": 0, "4": 5, "5": 8}, "p2": {"1": 0, "2": 0, "3": 0, "4": 4, "5": 9}, "p3": {"1": 0, "2": 0, "3": 1, "4": 4, "5": 8}, "p4": {"1": 0, "2": 0, "3": 1, "4": 4, "5": 8}, "avg": {"p1": 4.62, "p2": 4.69, "p3": 4.54, "p4": 4.54}}, {"name": "Mariana Bogado", "n": 19, "p1": {"1": 0, "2": 0, "3": 0, "4": 4, "5": 15}, "p2": {"1": 0, "2": 0, "3": 0, "4": 3, "5": 16}, "p3": {"1": 0, "2": 0, "3": 1, "4": 7, "5": 11}, "p4": {"1": 0, "2": 0, "3": 1, "4": 7, "5": 11}, "avg": {"p1": 4.79, "p2": 4.84, "p3": 4.53, "p4": 4.53}}, {"name": "Romina Burstein", "n": 21, "p1": {"1": 0, "2": 0, "3": 1, "4": 4, "5": 16}, "p2": {"1": 0, "2": 1, "3": 0, "4": 3, "5": 17}, "p3": {"1": 0, "2": 1, "3": 0, "4": 4, "5": 16}, "p4": {"1": 0, "2": 2, "3": 1, "4": 5, "5": 13}, "avg": {"p1": 4.71, "p2": 4.71, "p3": 4.67, "p4": 4.38}}, {"name": "Solange Rodríguez", "n": 7, "p1": {"1": 0, "2": 0, "3": 1, "4": 0, "5": 6}, "p2": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 6}, "p3": {"1": 1, "2": 0, "3": 0, "4": 1, "5": 5}, "p4": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 6}, "smallSample": true, "avg": {"p1": 4.71, "p2": 4.86, "p3": 4.29, "p4": 4.86}}, {"name": "Sin asignar", "n": 4, "p1": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 3}, "p2": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 3}, "p3": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 3}, "p4": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 3}, "smallSample": true, "avg": {"p1": 4.75, "p2": 4.75, "p3": 4.75, "p4": 4.75}}], "comments": [{"mentor": "Camila Barrera", "text": "La experiencia hasta el momento ha sido valiosa.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Nada mas que agradecer por tener una mentora que me haya ayudado a ver con otras perspectivas y darle valor a mis esfuerzos", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Me encantan estos espacios de mentoreo, realmente me suman a mi como persona en el autoconocimiento, reconocimiento de habilidades y manejo de herramientas para mejorar mi empleabilidad. Gracias! ✨🤩", "tone": "mejora"}, {"mentor": "Romina Burstein", "text": "Gracias, ha sido un gran espacio de aprendizaje y de entender muchas cosas de como funciona la busqueda de empleo hoy dia", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Romina es muy atenta y muy clara en sus clases. Es un placer cursar con ella!", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Gracias", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Agradezco la motivación y la actitud positiva que tiene la facilitadora en los encuentros individuales, te da energía para continuar en esta búsqueda de la empleabilidad", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Romina es una excelente mentora, siempre quedó claro con sus ideas y palabras", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Me pasa que los encuentros individuales están programados para 45 minutos, sin embargo mis encuentros han sido menos que eso. Entiendo que el tiempo puede variar dependiendo si se trata todo lo esperado, pero he sentido que debo ir corriendo, en vez de estar más tranquila.", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "Estoy completamente agradecida con Mariana. Su profesionalismo y empatía valen oro", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Este programa es una bocanada de energia para uno, excelente iniciativa en hora buena", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Excelente la propuesta, muchas gracias", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "hasta el momento estamos bien, me gusta el ritmo de la mentoría y me siento bien en el grupo curso", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "En primer lugar me gustaría agradecer por abrir un espacio como este para que nos podamos formar. Muy agradecido con Romina y el apoyo que nos ha dado.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Buenas, primero gracias por la oportunidad.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Quería compartirles cómo me estoy sintiendo con el proceso.", "tone": "neutral"}, {"mentor": "Sin asignar", "text": "El programa es muy lindo y desafiante,. Pero hay mucho trabajo en la web y para hacer de manera individual. Depende de cada uno. Tal vez debería haber mayor correlación entre los trabajos de la web, el tablero de autoempleo, y las reuniones grupales.", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Si bien uno debe estar abierto, ser flexible, aceptar una corrección de mejora, tener resiliencia, constancia, perseverancia en la búsqueda de empleo, solo puede incorporarlo si viene de alguien que previamente valoró tus logros e incluso te enseñó a visualizarlos. Eso recibí de mí mentora. A ver el valor en todo mí trabajo previo en mí cv, perfil de LinkedIn, objetivo,  mí compromiso por no bajar los brazos en mí búsqueda. Ella no solo me oriento para hacer los pequeños pero importantes cambios en la forma y métodos para acortar plazos y puntualizar mí objetivo. Gracias por eso.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Camila es muy clara en su explicación y en lo que se busca como", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Camila es muy buena con las clases grupales, orden de la clase, tiempo, y contenido", "tone": "positivo"}, {"mentor": "Solange Rodríguez", "text": "Creo que es necesario revisar los contenidos y entregar herramientas mas avanzadas, ya que se queda el los mismos sitios comunes que están en todos lados y que realmente no sirven para avanzar en un proyecto REAL.", "tone": "neutral"}, {"mentor": "Sin asignar", "text": "Me gusta mucho la forma en que se plantean los contenidos y el abordaje pedegógico. La inclusión de la IA es un gran acierto. Los faciliadores son de gran nivel.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Que otras plataformas a demas de Linkedin podemos usar para la busqueda de empleo?", "tone": "neutral"}, {"mentor": "Camila Barrera", "text": "Haría un poco de foco en tecnologías de marketing y venta, uso práctico, recomendaciones de cursos.", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "Mi experiencia ha sido muy buena, los mentores estan siempre disponibles a aclarar todas nuestras dudas y guiarnos en el proceso, sentirse acompañado da mas seguridad y uno se abre mas a aprender. Me siento comoda en el curso y el contenido es una ayuda real para mi. Gracias por hacerlo posible!", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "estoy muy conforme con la mentoria y me va a ayudar a ordenar mi curriculum y linkedin .", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Creo que se debe mejorar la forma de reservar los encunetros individuales. Si bien yo no he tenido problemas para agendar si creo que es una especie de \"competencia\" por la hora, porque yo y otras 29 personas más, nos volcamos de manera simultánea a reservar, y si me ha pasado que mientras ingreso mis datos, al confirmar, resulta que la hora ya la ocupó otro persona, es decir, fue más rápida que yo. Creo que podrían revisar otra forma para otras cursadas, para que no sea tan \"competitivo\" el reservar. El resto, creo que está bien, o también se podría sumar otra reunión 1 a 1, ya que es eso lo que hace rica esta mentoría. Saludos", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Hasta el momento, valoro mucho el espacio. Si bien gran parte de los contenidos teóricos ya los conocía por mi formación previa, encuentro muy valioso y enriquecedor el proceso de escucharlos nuevamente, ya que me ayuda a reforzar conceptos y a conectarlos con mi práctica actual desde una perspectiva renovada.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Encuentro que ha sido de gran ayuda tomar el programa de mentoreo, antes de participar pensaba que LinkedIn era una herramienta más para encontrar empleo, pero es como nos vendemos día a día en el mundo laboral. Agradezco de sobremanera a Eduardo y Mariana por la labor que hacen en los encuentros grupales, y a Eduardo por ser mi mentor en los encuentros 1 a 1.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Mi mentora es excelente en lo humano y en el acompañamiento técnico, pero para esta segunda etapa del proceso, necesito que cambiemos el enfoque. Como ya tengo mis herramientas de empleabilidad (CV, LinkedIn) optimizadas, mi mayor necesidad actual es la prospección estratégica. Me gustaría que los próximos encuentros se centren en identificar sectores, nichos o empresas específicas donde mi perfil multidisciplinario (Social, RRHH, Administración) tenga una posibilidad real de inserción laboral inmediata. Necesito que ella aporte su visión del mercado para 'abrir el abanico' y me brinde contactos, nombres de empresas o caminos concretos para postularme, ya que mi objetivo principal ahora es la concreción de una entrevista y la inserción laboral efectiva", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "-", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Me gusta la forma directa y la disposición que tienen los colaboradores de ayudar Y fortalecer lo que enseñan.", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Estoy muy agradecida por la experiencia hasta ahora. Tanto los contenidos como el acompañamiento de Cami me están ayudando a ordenar ideas, aterrizar propuestas y dar pasos concretos en la construcción de mi marca personal.", "tone": "positivo"}, {"mentor": "Solange Rodríguez", "text": "Me parece que la primer reunión 1 a 1 con el mentor tiene que ser para conocerse y hablar sobre el emprendimiento. U", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "Creó que el seguimiento es algo que le falta un poco", "tone": "mejora"}, {"mentor": "Solange Rodríguez", "text": "Agradezco por la metodología y espacio para capacitación e interacción con diferentes culturas y conocimientos", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Valoro este espacio de crecimiento, que es de gran ayuda y sumaa quienes estamos en proceso de re-incersion laboral. Gracias por la propuesta, suma........", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Quiero agradecer especialmente a Mariana Bogado por su acompañamiento. Es una profesional con muchísima experiencia, pero sobre todo una persona muy empática, cercana y generosa con su tiempo y sus conocimientos. Se nota que disfruta genuinamente ayudando a las personas a potenciar su perfil profesional. Sus devoluciones son claras, personalizadas y muy valiosas, dejándome herramientas concretas para seguir actualizándome.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "Solamente quiero destacar la labor de Romina, que siempre lleva adelante los encuentros de una forma distendida y generando un ambiente súper positivo.", "tone": "neutral"}, {"mentor": "Solange Rodríguez", "text": "En lo personal me ha parecido muy bien el curso y con la mentora de Solange excelente, no se que se pueda mejorar para mi como esta esta genial.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Hasta ahora es un experiencia positiva y creo que seguirá así.", "tone": "neutral"}, {"mentor": "Mariana Bogado", "text": "Encontré mucho apoyo por parte del equipo, y herramientas que me sirven un montón. Mí objetivo es lograr conseguir trabajo y espero poder cambiar esa mala racha. Para mejorar", "tone": "mejora"}, {"mentor": "Romina Burstein", "text": "comenzamos desde muy básico, genérico y sin pensar en el contexto particular por lo tanto hoy es poco mas que un vídeo de youtube. Puede a futuro en otros temas mejorar, no lo descarto pero por ahora es muy pobre.", "tone": "neutral"}, {"mentor": "Sin asignar", "text": "Me ha gustado mucho la capacitación porque he tenido la oportunidad de clarificar y aterrizar mis ideas a la realidad,mi mentora es una persona con muchas habilidades para enseñar y un conocimiento amplio de los temas relacionados con emprendimiento.", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Con Eduardo ha Sido bien pero como le dije a el mi perfil es híbrido y a veces me cuesta poner las experiencias específicas para que mi perfil sea efectivo", "tone": "mejora"}, {"mentor": "Romina Burstein", "text": "Para mi a sido muy bueno, nada que decir negativamente, al contrario a sido un aporte personal y agradecer a Romina mi mentora, que ha tenido paciencia en las clases uno a uno, por mis complicaciones de tiempo.", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Como sugerencia, me gustaría que se incluyeran sesiones más prácticas y personalizadas, por ejemplo, analizar en vivo el CV o perfil de LinkedIn de algunos participantes y mostrar paso a paso cómo mejorarlo utilizando las metodologías y prompts que se comparten durante el programa. Considero que ver casos reales ayudaría a comprender mejor cómo aplicar las recomendaciones y obtener un mayor aprovechamiento de las herramientas proporcionadas.", "tone": "mejora"}, {"mentor": "Eduardo Patiño", "text": "Me gusta la dinámica formativa que tienen los mentores que hacen que uno este activo y dispuesto aprender todo el tiempo", "tone": "positivo"}, {"mentor": "Camila Barrera", "text": "Camila es excelente", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Aumentar el número de encuentros grupales para una mayor integración del grupo", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "He tenido fallas para mantener la comunicación por problemas de teléfono y correo.  Hasta hoy recupere el celular por problemas de falla.. tratare de ponerme al día lo más pronto posible", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "Excelente todo y me siento acompañado por Mariana Bogado.", "tone": "positivo"}, {"mentor": "Romina Burstein", "text": "No, siento que tal vez tenga mas claridad despues del encuentro 1 a 1", "tone": "neutral"}, {"mentor": "Eduardo Patiño", "text": "Hasta ahora la experiencia fue de mi agrado y estoy conforme con el avance de las misma.", "tone": "positivo"}, {"mentor": "Mariana Bogado", "text": "Faltaría para la entrevista personal y como buscar no solamente en LinkedIn", "tone": "mejora"}, {"mentor": "Mariana Bogado", "text": "no tengo nada que agregar, solo agradecer porque hacen una excelente gestión", "tone": "positivo"}, {"mentor": "Sin asignar", "text": "Todo Ok ! Muchas gracias por permitirnos el ejercicio de coaching para poder desarrollar mejor nuestras habilidades !", "tone": "positivo"}, {"mentor": "Solange Rodríguez", "text": "Mí experiencia es muy positiva y valoro la escucha activa de Solange y de los compañeros del grupo", "tone": "positivo"}, {"mentor": "Eduardo Patiño", "text": "Sería ideal que ayudarán a buscar trabajo a las personas, son una empresa de tecnología, me imagino que podrían asociarse con empresas para que las personas puedan tener más facilidades a optar por un trabajo", "tone": "mejora"}, {"mentor": "Solange Rodríguez", "text": "Excelente mentiría, he podido comprender y organizar mi emprendimiento, ha Sido una excelente orientación", "tone": "positivo"}]}];
+const MENTOR_COLORS = {"Camila Barrera": {"color": "#1f9c74", "bg": "#e6f5ef"}, "Eduardo Patiño": {"color": "#c26a00", "bg": "#fdf1e0"}, "Mariana Bogado": {"color": "#7a12b8", "bg": "#f5eafc"}, "Romina Burstein": {"color": "#3b4bb8", "bg": "#eaedfb"}, "Solange Rodríguez": {"color": "#c7314b", "bg": "#fbeaed"}, "Sin asignar": {"color": "#68646e", "bg": "#eeecf0"}};
+const QUESTIONS = ['p1','p2','p3','p4'];
+const Q_SHORT = ['Claridad y Dirección','Escucha y Confianza','Valor Práctico','Ritmo y Dinámica'];
+const HIGHLIGHT_PER_TONE = { positivo: 2, mejora: 2, neutral: 1 };
+
+let activeCohortId = COHORTS[COHORTS.length-1].id;
+
+function pct(val, total) { return total === 0 ? 0 : Math.round(val/total*100); }
+function mentorStyle(name) { return MENTOR_COLORS[name] || {color:'#68646e', bg:'#eeecf0'}; }
+
+function magnitudeColor(val, min=4.0, max=5.0) {
+  const t = Math.max(0, Math.min(1, (val-min)/(max-min)));
+  const alpha = (0.10 + t*0.34).toFixed(2);
+  return {bg: `rgba(165,121,10,${alpha})`, color:'#3a2c05'};
+}
+
+function scorePillClass(p) { return 'score-pill'; }
+
+function sumDist(mentors, q) {
+  const total = {1:0,2:0,3:0,4:0,5:0};
+  mentors.forEach(m => [1,2,3,4,5].forEach(k => total[k] += (m[q][k] || 0)));
+  return total;
+}
+function weightedAvg(dist, n) {
+  if (!n) return 0;
+  let s = 0;
+  [1,2,3,4,5].forEach(k => s += k*(dist[k]||0));
+  return s/n;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+/* ============================================================ GENERAL ============================================================ */
+function renderGeneral() {
+  const allMentors = [];
+  COHORTS.forEach(c => c.mentors.forEach(m => allMentors.push(m)));
+  const totalN = COHORTS.reduce((a,c) => a+c.n, 0);
+  const totalComments = COHORTS.reduce((a,c) => a+c.comments.length, 0);
+  const posComments = COHORTS.reduce((a,c) => a + c.comments.filter(x=>x.tone==='positivo').length, 0);
+  const mejoraComments = COHORTS.reduce((a,c) => a + c.comments.filter(x=>x.tone==='mejora').length, 0);
+
+  document.getElementById('general-sub').textContent =
+    `Acumulado de ${COHORTS.length} cohorte(s) de Talento en Acción · ${totalN} respuestas al termómetro hasta la fecha.`;
+
+  const overallDims = QUESTIONS.map(q => {
+    const dist = sumDist(allMentors, q);
+    const n = [1,2,3,4,5].reduce((a,k)=>a+(dist[k]||0),0);
+    return weightedAvg(dist, n);
+  });
+  const overallAvg = overallDims.reduce((a,b)=>a+b,0) / overallDims.length;
+
+  document.getElementById('general-summary').innerHTML = `
+    <div class="summary-card"><div class="sc-label">Respuestas totales</div><div class="sc-value">${totalN}</div><div class="sc-detail">${COHORTS.length} cohorte(s) acumuladas</div></div>
+    <div class="summary-card"><div class="sc-label">Promedio general</div><div class="sc-value">${overallAvg.toFixed(2)}</div><div class="sc-detail">Escala 1–5, las 4 dimensiones</div></div>
+    <div class="summary-card"><div class="sc-label">Comentarios recibidos</div><div class="sc-value">${totalComments}</div><div class="sc-detail">${pct(totalComments,totalN)}% de las respuestas</div></div>
+    <div class="summary-card"><div class="sc-label">Tono de comentarios</div><div class="sc-value" style="color:#12684d">${pct(posComments,totalComments)}%</div><div class="sc-detail">positivos · ${pct(mejoraComments,totalComments)}% con sugerencia de mejora</div></div>
+  `;
+
+  const minDim = Q_SHORT[overallDims.indexOf(Math.min(...overallDims))];
+  const minVal = Math.min(...overallDims).toFixed(2);
+  document.getElementById('general-alert').innerHTML = `<div class="alert-icon">📌</div><div>La dimensión con menor puntaje acumulado es <strong>${minDim}</strong> (${minVal}/5). Es el punto donde una mejora operativa tendría mayor impacto agregado sobre la experiencia del programa.</div>`;
+
+  let dimsHTML = '';
+  overallDims.forEach((v, i) => {
+    const c = magnitudeColor(v);
+    dimsHTML += `<div class="radar-dim-row"><div class="radar-dim-label">${Q_SHORT[i]}</div><div class="radar-dim-bar-wrap"><div class="radar-dim-bar" style="width:${((v-1)/4*100).toFixed(0)}%;background:var(--ink)"></div></div><div class="radar-dim-val" style="color:${c.color}">${v.toFixed(2)}</div></div>`;
+  });
+  document.getElementById('general-dims').innerHTML = dimsHTML;
+
+  let cohortBarsHTML = '';
+  COHORTS.forEach(c => {
+    const p = pct(c.n, totalN);
+    cohortBarsHTML += `<div class="stack-row" style="margin-bottom:14px"><div class="stack-row-label">${c.label} <span style="color:var(--text-muted);font-weight:400">(n=${c.n})</span></div><div class="stack-bar" style="height:26px"><div class="stack-seg s5" style="width:${p}%">${p}%</div></div></div>`;
+  });
+  document.getElementById('general-cohort-bars').innerHTML = cohortBarsHTML;
+}
+
+/* ============================================================ POR COHORTE ============================================================ */
+function buildCohortSelector() {
+  const sel = document.getElementById('cohort-selector');
+  sel.innerHTML = '';
+  COHORTS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cohort-btn' + (c.id === activeCohortId ? ' active' : '');
+    btn.textContent = `${c.label} (n=${c.n})`;
+    btn.onclick = () => {
+      activeCohortId = c.id;
+      document.querySelectorAll('.cohort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCohortDetail(c);
+    };
+    sel.appendChild(btn);
+  });
+  renderCohortDetail(COHORTS.find(c => c.id === activeCohortId));
+}
+
+function renderCohortDetail(cohort) {
+  const mentors = cohort.mentors;
+  const totalN = cohort.n;
+
+  let heatBody = '';
+  mentors.forEach(m => {
+    const avg = QUESTIONS.reduce((a,q) => a + m.avg[q], 0) / 4;
+    const style = mentorStyle(m.name);
+    let row = `<tr><td class="row-label"><div class="hm-name"><span class="mn" style="background:${style.color}"></span>${m.name}${m.smallSample ? '<span class="sample-badge">muestra reducida</span>' : ''}</div></td>`;
+    QUESTIONS.forEach(q => { const v = m.avg[q]; const c = magnitudeColor(v); row += `<td style="background:${c.bg};color:${c.color}">${v.toFixed(2)}</td>`; });
+    const ca = magnitudeColor(avg);
+    row += `<td style="background:${ca.bg};color:${ca.color};font-weight:700">${avg.toFixed(2)}</td></tr>`;
+    heatBody += row;
+  });
+
+  let compBody = '';
+  mentors.forEach(m => {
+    let row = `<tr><td><strong>${m.name}</strong>${m.smallSample ? '<span class="sample-badge">n reducida</span>' : ''}</td><td>${m.n}</td>`;
+    QUESTIONS.forEach(q => { const p5 = pct(m[q][5], m.n); row += `<td><span class="score-pill ${scorePillClass(p5)}">${p5}%</span></td>`; });
+    row += '</tr>';
+    compBody += row;
+  });
+
+  const html = `
+    <div class="summary-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="summary-card"><div class="sc-label">Respuestas de la cohorte</div><div class="sc-value">${totalN}</div><div class="sc-detail">${cohort.period}</div></div>
+      <div class="summary-card"><div class="sc-label">Comentarios recibidos</div><div class="sc-value">${cohort.comments.length}</div><div class="sc-detail">${pct(cohort.comments.length, totalN)}% de participación</div></div>
+      <div class="summary-card"><div class="sc-label">Mentores/as activos</div><div class="sc-value">${mentors.filter(m=>m.name!=='Sin asignar').length}</div><div class="sc-detail">Comisiones en esta cohorte</div></div>
+    </div>
+
+    <div class="dist-block">
+      <h3>Mapa de calor — puntaje promedio por dimensión</h3>
+      <div class="dim-desc">Escala 1–5 (5 = Totalmente de acuerdo).</div>
+      <table class="heatmap-table"><thead><tr><th class="row-label">Mentor/a</th><th>P1 Claridad</th><th>P2 Escucha</th><th>P3 Valor práctico</th><th>P4 Ritmo</th><th>Promedio</th></tr></thead><tbody>${heatBody}</tbody></table>
+    </div>
+
+    <div class="dist-block">
+      <h3>% "Totalmente de acuerdo" por mentor/a y dimensión</h3>
+      <table class="comp-table"><thead><tr><th>Mentor/a</th><th>N</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th></tr></thead><tbody>${compBody}</tbody></table>
+    </div>
+
+    <div class="dist-block">
+      <h3>Fichas individuales</h3>
+      <div class="mentor-selector" id="mentor-selector-${cohort.id}"></div>
+      <div id="mentor-detail-${cohort.id}"></div>
+    </div>
+  `;
+  document.getElementById('cohort-detail').innerHTML = html;
+  buildMentorSelector(cohort);
+}
+
+function buildMentorSelector(cohort) {
+  const sel = document.getElementById('mentor-selector-' + cohort.id);
+  sel.innerHTML = '';
+  cohort.mentors.forEach((m, i) => {
+    const style = mentorStyle(m.name);
+    const btn = document.createElement('button');
+    btn.className = 'mentor-btn' + (i === 0 ? ' active' : '');
+    btn.style.color = style.color;
+    btn.innerHTML = `<span class="mn" style="background:${style.color}"></span> ${m.name} <span style="color:var(--text-muted);font-weight:400">(n=${m.n})</span>`;
+    btn.onclick = () => {
+      sel.querySelectorAll('.mentor-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMentorDetail(cohort, m);
+    };
+    sel.appendChild(btn);
+  });
+  renderMentorDetail(cohort, cohort.mentors[0]);
+}
+
+function pickHighlights(comments) {
+  const byTone = { positivo: [], mejora: [], neutral: [] };
+  comments.forEach(c => byTone[c.tone] && byTone[c.tone].push(c));
+  Object.keys(byTone).forEach(t => byTone[t].sort((a,b) => b.text.length - a.text.length));
+  let picked = [];
+  Object.keys(HIGHLIGHT_PER_TONE).forEach(t => picked = picked.concat(byTone[t].slice(0, HIGHLIGHT_PER_TONE[t])));
+  return picked;
+}
+
+function commentCardHTML(c) {
+  const tagClass = c.tone === 'positivo' ? 'tag-positivo' : c.tone === 'mejora' ? 'tag-mejora' : 'tag-neutral';
+  const tagLabel = c.tone === 'positivo' ? '✓ Positivo' : c.tone === 'mejora' ? '↑ Sugerencia' : '— Neutral';
+  return `<div class="comment-card"><div class="comment-text">${c.text}</div><div class="comment-meta"><span class="comment-tag ${tagClass}">${tagLabel}</span></div></div>`;
+}
+
+function buildRadarSVG(m, color) {
+  const cx = 100, cy = 100, r = 78;
+  const angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+  const scaleMin = 3.8, scaleMax = 5.0;
+  const vals = QUESTIONS.map(q => Math.max(0, Math.min(1, (m.avg[q]-scaleMin)/(scaleMax-scaleMin))));
+
+  let svgContent = '';
+  [0.33,0.66,1.0].forEach(t => {
+    const pts = angles.map(a => [cx + r*t*Math.cos(a), cy + r*t*Math.sin(a)]);
+    svgContent += `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e2e0da" stroke-width="1"/>`;
+  });
+  angles.forEach(a => {
+    svgContent += `<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="#e2e0da" stroke-width="1"/>`;
+  });
+  const dataPts = vals.map((v,i) => [cx + r*v*Math.cos(angles[i]), cy + r*v*Math.sin(angles[i])]);
+  svgContent += `<polygon points="${dataPts.map(p=>p.join(',')).join(' ')}" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2"/>`;
+  dataPts.forEach(p => { svgContent += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${color}"/>`; });
+
+  const labelPts = [[cx,cy-r-16],[cx+r+16,cy],[cx,cy+r+16],[cx-r-16,cy]];
+  const anchors = ['middle','start','middle','end'];
+  ['P1','P2','P3','P4'].forEach((lab,i) => {
+    svgContent += `<text x="${labelPts[i][0]}" y="${labelPts[i][1]}" text-anchor="${anchors[i]}" font-size="11" font-weight="600" fill="#767389" font-family="Inter,sans-serif">${lab}</text>`;
+  });
+
+  return `<svg width="200" height="200" viewBox="-20 -20 240 240" style="flex-shrink:0">${svgContent}</svg>`;
+}
+
+function renderMentorDetail(cohort, m) {
+  const style = mentorStyle(m.name);
+  const avg = QUESTIONS.reduce((a,q) => a + m.avg[q], 0) / 4;
+  const comments = cohort.comments.filter(c => c.mentor === m.name);
+  const nPos = comments.filter(c => c.tone === 'positivo').length;
+  const nMej = comments.filter(c => c.tone === 'mejora').length;
+  const highlights = pickHighlights(comments);
+  const highlightTexts = new Set(highlights.map(c => c.text));
+  const rest = comments.filter(c => !highlightTexts.has(c.text));
+
+  let dimHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const d = m[q]; const n = m.n;
+    const pcts = [5,4,3,2,1].map(s => pct(d[s]||0, n));
+    dimHTML += `<div class="dim-block"><div class="dim-block-title">${Q_SHORT[i]}</div><div class="stack-bar" style="height:24px;margin-bottom:6px">
+      ${pcts[0]>0?`<div class="stack-seg s5" style="width:${pcts[0]}%">${pcts[0]>8?pcts[0]+'%':''}</div>`:''}
+      ${pcts[1]>0?`<div class="stack-seg s4" style="width:${pcts[1]}%">${pcts[1]>8?pcts[1]+'%':''}</div>`:''}
+      ${pcts[2]>0?`<div class="stack-seg s3" style="width:${pcts[2]}%">${pcts[2]>8?pcts[2]+'%':''}</div>`:''}
+      ${pcts[3]>0?`<div class="stack-seg s2" style="width:${pcts[3]}%">${pcts[3]>8?pcts[3]+'%':''}</div>`:''}
+      ${pcts[4]>0?`<div class="stack-seg s1" style="width:${pcts[4]}%">${pcts[4]>8?pcts[4]+'%':''}</div>`:''}
+      </div><div style="font-size:12px;color:var(--text-muted)">Prom. ${m.avg[q].toFixed(2)} · ${pcts[0]}% totalmente de acuerdo</div></div>`;
+  });
+
+  const highlightsHTML = highlights.length ? highlights.map(commentCardHTML).join('') : '<div style="color:var(--text-muted);font-size:13px">Sin comentarios registrados para este mentor en esta cohorte.</div>';
+  const restHTML = rest.map(commentCardHTML).join('');
+  const restId = 'rest-' + cohort.id + '-' + m.name.replace(/\s+/g,'_');
+
+  const html = `
+    <div class="mentor-card">
+      <div class="mentor-card-header">
+        <div>
+          <div class="mentor-name" style="color:${style.color}">${m.name}</div>
+          <div class="mentor-meta">n = ${m.n} respuestas${m.smallSample ? ' · <strong>Muestra reducida</strong> — interpretar con cautela' : ''} · ${comments.length} comentarios</div>
+        </div>
+        <div class="mentor-score-badge" style="background:${style.bg};color:${style.color}">${avg.toFixed(2)}<span class="badge-label">Prom. general</span></div>
+      </div>
+      <div class="radar-wrap">
+        ${buildRadarSVG(m, style.color)}
+        <div class="radar-dims">
+        ${QUESTIONS.map((q,i) => `<div class="radar-dim-row"><div class="radar-dim-label">${Q_SHORT[i]}</div><div class="radar-dim-bar-wrap"><div class="radar-dim-bar" style="width:${((m.avg[q]-1)/4*100).toFixed(0)}%;background:${style.color}"></div></div><div class="radar-dim-val" style="color:${style.color}">${m.avg[q].toFixed(2)}</div></div>`).join('')}
+      </div></div>
+    </div>
+
+    <div class="mentor-card">
+      <div class="section-title" style="font-size:1.02rem;margin-bottom:16px">Distribución por dimensión</div>
+      ${dimHTML}
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Totalmente de acuerdo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d1ab55"></div> De acuerdo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9c98ab"></div> Neutro</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#b98a72"></div> En desacuerdo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div> Tot. en desacuerdo</div>
+      </div>
+    </div>
+
+    <div class="mentor-card">
+      <div class="section-title" style="font-size:1.02rem;margin-bottom:6px">Comentarios destacados</div>
+      <div style="color:var(--text-muted);font-size:13px;margin-bottom:16px">${comments.length} comentarios recibidos · ${nPos} positivos · ${nMej} sugerencias · se muestran los más representativos de cada tono</div>
+      <div class="comments-grid">${highlightsHTML}</div>
+      ${rest.length ? `<button class="show-more-btn" onclick="document.getElementById('${restId}').style.display='grid';this.style.display='none'">Ver los ${rest.length} comentarios restantes</button>
+      <div class="comments-grid" id="${restId}" style="display:none;margin-top:12px">${restHTML}</div>` : ''}
+    </div>
+  `;
+  document.getElementById('mentor-detail-' + cohort.id).innerHTML = html;
+}
+
+/* ============================================================ COMPARATIVO ============================================================ */
+function renderComparativo() {
+  if (COHORTS.length < 2) {
+    document.getElementById('comparativo-alert').innerHTML = `<div class="alert-icon">ℹ️</div><div>Todavía hay una sola cohorte cargada. Las comparativas aparecerán automáticamente al sumar una segunda cohorte de datos.</div>`;
+    document.getElementById('trend-body').innerHTML = '';
+    document.getElementById('dim-trend-body').innerHTML = '';
+    document.getElementById('n-trend-body').innerHTML = '';
+    return;
+  }
+  const last = COHORTS[COHORTS.length-1];
+  const prev = COHORTS[COHORTS.length-2];
+  document.getElementById('comparativo-alert').innerHTML = `<div class="alert-icon">📈</div><div>Comparando <strong>${prev.label}</strong> (n=${prev.n}) con <strong>${last.label}</strong> (n=${last.n}). Los mentores presentes en ambas cohortes permiten ver si sostienen, mejoran o bajan su nivel de satisfacción.</div>`;
+
+  document.getElementById('trend-head-1').textContent = prev.label;
+  document.getElementById('trend-head-2').textContent = last.label;
+
+  const namesPrev = new Set(prev.mentors.map(m=>m.name));
+  const namesLast = new Set(last.mentors.map(m=>m.name));
+  const common = [...namesLast].filter(n => namesPrev.has(n) && n !== 'Sin asignar');
+
+  let trendBody = '';
+  common.forEach(name => {
+    const mPrev = prev.mentors.find(m=>m.name===name);
+    const mLast = last.mentors.find(m=>m.name===name);
+    const avgPrev = QUESTIONS.reduce((a,q)=>a+mPrev.avg[q],0)/4;
+    const avgLast = QUESTIONS.reduce((a,q)=>a+mLast.avg[q],0)/4;
+    const delta = avgLast - avgPrev;
+    const style = mentorStyle(name);
+    const deltaClass = delta > 0.03 ? 'delta-badge' : delta < -0.03 ? 'delta-badge' : 'delta-flat';
+    const deltaSign = delta > 0 ? '+' : '';
+    const deltaIcon = delta > 0.03 ? '▲' : delta < -0.03 ? '▼' : '▬';
+    trendBody += `<tr><td class="row-label"><span class="mn" style="background:${style.color};display:inline-block;margin-right:6px"></span>${name}</td><td>${avgPrev.toFixed(2)}</td><td>${avgLast.toFixed(2)}</td><td class="${deltaClass}">${deltaIcon} ${deltaSign}${delta.toFixed(2)}</td></tr>`;
+  });
+  document.getElementById('trend-body').innerHTML = trendBody || '<tr><td colspan="4" style="color:var(--text-muted)">No hay mentores en común entre ambas cohortes.</td></tr>';
+
+  let dimHead = '<th class="row-label">Dimensión</th>';
+  COHORTS.forEach(c => dimHead += `<th>${c.label}</th>`);
+  document.getElementById('dim-trend-head').innerHTML = dimHead;
+
+  let dimBody = '';
+  QUESTIONS.forEach((q, i) => {
+    let row = `<tr><td class="row-label">${Q_SHORT[i]}</td>`;
+    COHORTS.forEach(c => {
+      const dist = sumDist(c.mentors, q);
+      const n = [1,2,3,4,5].reduce((a,k)=>a+(dist[k]||0),0);
+      const v = weightedAvg(dist, n);
+      const col = magnitudeColor(v);
+      row += `<td style="background:${col.bg};color:${col.color};font-weight:600">${v.toFixed(2)}</td>`;
+    });
+    row += '</tr>';
+    dimBody += row;
+  });
+  document.getElementById('dim-trend-body').innerHTML = dimBody;
+
+  let nHead = '<th class="row-label">Mentor/a</th>';
+  COHORTS.forEach(c => nHead += `<th>${c.label}</th>`);
+  document.getElementById('n-trend-head').innerHTML = nHead;
+
+  const allNames = [...new Set(COHORTS.flatMap(c => c.mentors.map(m=>m.name)))].filter(n=>n!=='Sin asignar');
+  let nBody = '';
+  allNames.forEach(name => {
+    const style = mentorStyle(name);
+    let row = `<tr><td class="row-label"><span class="mn" style="background:${style.color};display:inline-block;margin-right:6px"></span>${name}</td>`;
+    COHORTS.forEach(c => { const m = c.mentors.find(x=>x.name===name); row += `<td>${m ? m.n : '—'}</td>`; });
+    row += '</tr>';
+    nBody += row;
+  });
+  document.getElementById('n-trend-body').innerHTML = nBody;
+}
+
+/* ============================================================ COMENTARIOS ============================================================ */
+function populateCommentFilters() {
+  const cohortSel = document.getElementById('filter-cohort');
+  COHORTS.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.label; cohortSel.appendChild(opt); });
+  const mentorSel = document.getElementById('filter-mentor');
+  const allNames = [...new Set(COHORTS.flatMap(c => c.mentors.map(m=>m.name)))];
+  allNames.forEach(name => { const opt = document.createElement('option'); opt.value = name; opt.textContent = name; mentorSel.appendChild(opt); });
+}
+
+function renderComments() {
+  const cohortFilter = document.getElementById('filter-cohort').value;
+  const mentorFilter = document.getElementById('filter-mentor').value;
+  const toneFilter = document.getElementById('filter-tone').value;
+  const search = document.getElementById('filter-search').value.trim().toLowerCase();
+
+  let all = [];
+  COHORTS.forEach(c => c.comments.forEach(cm => all.push({...cm, cohortLabel: c.label, cohortId: c.id})));
+
+  if (cohortFilter !== 'todos') all = all.filter(c => String(c.cohortId) === cohortFilter);
+  if (mentorFilter !== 'todos') all = all.filter(c => c.mentor === mentorFilter);
+  if (toneFilter !== 'todos') all = all.filter(c => c.tone === toneFilter);
+  if (search) all = all.filter(c => c.text.toLowerCase().includes(search) || c.mentor.toLowerCase().includes(search));
+
+  const container = document.getElementById('comments-container');
+  if (!all.length) { container.innerHTML = '<div style="color:var(--text-muted);font-size:13px">No se encontraron comentarios con estos filtros.</div>'; return; }
+
+  container.innerHTML = all.map(c => {
+    const tagClass = c.tone === 'positivo' ? 'tag-positivo' : c.tone === 'mejora' ? 'tag-mejora' : 'tag-neutral';
+    const tagLabel = c.tone === 'positivo' ? '✓ Positivo' : c.tone === 'mejora' ? '↑ Sugerencia' : '— Neutral';
+    const style = mentorStyle(c.mentor);
+    return `<div class="comment-card"><div class="comment-text">${c.text}</div><div class="comment-meta"><span class="comment-mentor-name" style="color:${style.color}">${c.mentor}</span><span class="comment-cohort-tag">${c.cohortLabel}</span><span class="comment-tag ${tagClass}">${tagLabel}</span></div></div>`;
+  }).join('');
+}
+
+function initCommentsSummary() {
+  const total = COHORTS.reduce((a,c)=>a+c.comments.length,0);
+  document.getElementById('comentarios-sub').textContent = `${total} comentarios recibidos en total, todas las cohortes acumuladas.`;
+  document.getElementById('comentarios-alert').innerHTML = `<div class="alert-icon">⚙️</div><div>La clasificación de tono (positivo / sugerencia de mejora / neutral) se generó con un criterio automático basado en palabras clave, aplicado por igual a todas las cohortes. Es un primer filtro de lectura, no un análisis definitivo — conviene revisar el texto original antes de citarlo.</div>`;
+}
+
+renderGeneral();
+buildCohortSelector();
+renderComparativo();
+populateCommentFilters();
+initCommentsSummary();
+renderComments();
+</script>
+
+</body>
+</html>
